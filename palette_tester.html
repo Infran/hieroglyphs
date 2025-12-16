@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palette Tester</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #212529;
+            margin: 0;
+            padding: 2rem;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .palettes-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .palette {
+            border: 1px solid #dee2e6;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        .palette h2 {
+            margin: 0;
+            padding: 1rem;
+            background-color: #e9ecef;
+            text-align: center;
+            font-size: 1.25rem;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .color-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+        .color-swatch {
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .color-info {
+            font-family: "SF Mono", "Fira Code", "Fira Mono", "Roboto Mono", monospace;
+            font-size: 0.9rem;
+        }
+        .color-name {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Surface Color Palette Options</h1>
+    <div class="palettes-container">
+        <div class="palette">
+            <h2>Cherry Blossom</h2>
+            <div class="color-grid">
+                <div class="color-swatch" style="background-color: #FFF0F3; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-50:</span> #FFF0F3</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FFE6EA; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-100:</span> #FFE6EA</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FFD9E0; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-200:</span> #FFD9E0</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FFCAD7; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-300:</span> #FFCAD7</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FFB7C5; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-400:</span> #FFB7C5</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FFACC0; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-500:</span> #FFACC0</div>
+                </div>
+                <div class="color-swatch" style="background-color: #F49CB0; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-600:</span> #F49CB0</div>
+                </div>
+                <div class="color-swatch" style="background-color: #E68FA4; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-700:</span> #E68FA4</div>
+                </div>
+                <div class="color-swatch" style="background-color: #D27F93; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-800:</span> #D27F93</div>
+                </div>
+                <div class="color-swatch" style="background-color: #BF7184; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-900:</span> #BF7184</div>
+                </div>
+                <div class="color-swatch" style="background-color: #A86274; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-950:</span> #A86274</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="palette">
+            <h2>Rosewater</h2>
+            <div class="color-grid">
+                <div class="color-swatch" style="background-color: #FEF6F3; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-50:</span> #FEF6F3</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FDEEE7; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-100:</span> #FDEEE7</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FCDDC9; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-200:</span> #FCDDC9</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FBC4AB; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-300:</span> #FBC4AB</div>
+                </div>
+                <div class="color-swatch" style="background-color: #F8A98B; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-400:</span> #F8A98B</div>
+                </div>
+                <div class="color-swatch" style="background-color: #F48E6E; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-500:</span> #F48E6E</div>
+                </div>
+                <div class="color-swatch" style="background-color: #EC7050; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-600:</span> #EC7050</div>
+                </div>
+                <div class="color-swatch" style="background-color: #E05A3A; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-700:</span> #E05A3A</div>
+                </div>
+                <div class="color-swatch" style="background-color: #CF4C30; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-800:</span> #CF4C30</div>
+                </div>
+                <div class="color-swatch" style="background-color: #B94029; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-900:</span> #B94029</div>
+                </div>
+                <div class="color-swatch" style="background-color: #A33622; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-950:</span> #A33622</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="palette">
+            <h2>Lavender Pink</h2>
+            <div class="color-grid">
+                <div class="color-swatch" style="background-color: #F9F2FB; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-50:</span> #F9F2FB</div>
+                </div>
+                <div class="color-swatch" style="background-color: #F3E6F6; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-100:</span> #F3E6F6</div>
+                </div>
+                <div class="color-swatch" style="background-color: #EAD5EF; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-200:</span> #EAD5EF</div>
+                </div>
+                <div class="color-swatch" style="background-color: #E0BBE4; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-300:</span> #E0BBE4</div>
+                </div>
+                <div class="color-swatch" style="background-color: #D3A2D8; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-400:</span> #D3A2D8</div>
+                </div>
+                <div class="color-swatch" style="background-color: #C588CB; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-500:</span> #C588CB</div>
+                </div>
+                <div class="color-swatch" style="background-color: #B56CBF; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-600:</span> #B56CBF</div>
+                </div>
+                <div class="color-swatch" style="background-color: #A252AF; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-700:</span> #A252AF</div>
+                </div>
+                <div class="color-swatch" style="background-color: #903F9E; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-800:</span> #903F9E</div>
+                </div>
+                <div class="color-swatch" style="background-color: #7E2F8B; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-900:</span> #7E2F8B</div>
+                </div>
+                <div class="color-swatch" style="background-color: #6C2277; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-950:</span> #6C2277</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="palette">
+            <h2>Wild Watermelon</h2>
+            <div class="color-grid">
+                <div class="color-swatch" style="background-color: #FFF0F2; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-50:</span> #FFF0F2</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FFE0E5; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-100:</span> #FFE0E5</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FFCCD5; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-200:</span> #FFCCD5</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FFAEC0; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-300:</span> #FFAEC0</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FD8DAA; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-400:</span> #FD8DAA</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FC6C85; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-500:</span> #FC6C85</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FA4A6F; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-600:</span> #FA4A6F</div>
+                </div>
+                <div class="color-swatch" style="background-color: #F62958; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-700:</span> #F62958</div>
+                </div>
+                <div class="color-swatch" style="background-color: #EC1342; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-800:</span> #EC1342</div>
+                </div>
+                <div class="color-swatch" style="background-color: #D90F3B; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-900:</span> #D90F3B</div>
+                </div>
+                <div class="color-swatch" style="background-color: #C30B34; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-950:</span> #C30B34</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="palette">
+            <h2>Carnation Pink</h2>
+            <div class="color-grid">
+                <div class="color-swatch" style="background-color: #FFF0F5; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-50:</span> #FFF0F5</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FFE3EC; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-100:</span> #FFE3EC</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FFD2E2; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-200:</span> #FFD2E2</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FFBDD7; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-300:</span> #FFBDD7</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FFA6C9; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-400:</span> #FFA6C9</div>
+                </div>
+                <div class="color-swatch" style="background-color: #FF8FBC; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-500:</span> #FF8FBC</div>
+                </div>
+                <div class="color-swatch" style="background-color: #F877AD; color: #000;">
+                    <div class="color-info"><span class="color-name">--color-surface-600:</span> #F877AD</div>
+                </div>
+                <div class="color-swatch" style="background-color: #EC5EA1; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-700:</span> #EC5EA1</div>
+                </div>
+                <div class="color-swatch" style="background-color: #D9468E; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-800:</span> #D9468E</div>
+                </div>
+                <div class="color-swatch" style="background-color: #C3357A; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-900:</span> #C3357A</div>
+                </div>
+                <div class="color-swatch" style="background-color: #AF2668; color: #fff;">
+                    <div class="color-info"><span class="color-name">--color-surface-950:</span> #AF2668</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
