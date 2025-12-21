@@ -6,7 +6,7 @@
         :maskOptions="cnpjMaskOptions"
         :validateFn="validateCnpj"
         :calculateFn="calculateCnpjVerifyingDigits"
-        :findSingleMissingDigitFn="findSingleMissingDigit"
+        :findMissingBaseDigitsFn="findMissingBaseDigits"
         :fullLength="14"
         :baseLength="12"
     />
@@ -16,9 +16,7 @@
 import Decipher from './Decipher.vue';
 import { useCnpj } from '../composables/useCnpj';
 
-const { validateCnpj, calculateCnpjVerifyingDigits, findSingleMissingDigit } = useCnpj();
+const { validateCnpj, calculateCnpjVerifyingDigits, findMissingBaseDigits } = useCnpj();
 
-const cnpjMaskOptions = {
-    mask: "##.###.###/####-##",
-};
+const cnpjMaskOptions = "##.###.###/####-##";
 </script>

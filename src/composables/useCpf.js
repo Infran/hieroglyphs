@@ -39,22 +39,50 @@ export function useCpf() {
         return `${firstDigit}${secondDigit}`;
     }
 
-    const findSingleMissingDigit = (partialCpf) => {
-        if (partialCpf.length !== 10) {
-            return null;
+    const findMissingBaseDigits = (documentWithPlaceholders) => {
+        const cleanDoc = documentWithPlaceholders.replace(/[^0-9_ ]/g, "");
+        const baseWithPlaceholders = cleanDoc.substring(0, 9);
+        const givenCheckDigits = cleanDoc.substring(9);
+
+        if (givenCheckDigits.length !== 2 || /\D/.test(givenCheckDigits)) {
+            return [];
         }
 
-        for (let i = 0; i <= 10; i++) {
-            for (let j = 0; j <= 9; j++) {
-                const candidate = partialCpf.slice(0, i) + j + partialCpf.slice(i);
-                if (validateCpf(candidate)) {
-                    return j.toString();
-                }
+        const placeholderIndices = [];
+        for (let i = 0; i < baseWithPlaceholders.length; i++) {
+            if (/[_ ]/.test(baseWithPlaceholders[i])) {
+                placeholderIndices.push(i);
             }
         }
 
-        return null;
-    }
+        if (placeholderIndices.length === 0 || placeholderIndices.length > 3) {
+            return [];
+        }
 
-    return { validateCpf, calculateCpfVerifyingDigits, findSingleMissingDigit };
+        const validBases = [];
+        const baseArray = baseWithPlaceholders.split('');
+
+        function findCombinations(index) {
+            if (index === placeholderIndices.length) {
+                const currentBase = baseArray.join('').replace(/[ _]/g, '');
+                if (currentBase.length !== 9) return;
+                const calculatedCheckDigits = calculateCpfVerifyingDigits(currentBase);
+                if (calculatedCheckDigits === givenCheckDigits) {
+                    validBases.push(currentBase + givenCheckDigits);
+                }
+                return;
+            }
+
+            const placeholderIndex = placeholderIndices[index];
+            for (let i = 0; i <= 9; i++) {
+                baseArray[placeholderIndex] = i.toString();
+                findCombinations(index + 1);
+            }
+        }
+
+        findCombinations(0);
+        return validBases;
+    };
+
+    return { validateCpf, calculateCpfVerifyingDigits, findMissingBaseDigits };
 }

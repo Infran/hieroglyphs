@@ -40,10 +40,10 @@
                         type="text"
                         :id="docType"
                         v-model="document"
-                        v-maska="maskOptions"
+                        v-maska="applyedMaskOptions"
                         @maska="onMaska"
                         class="w-full h-11 px-4 bg-surface-container border-b border-outline rounded-t-md focus:outline-none focus:border-primary transition-colors"
-                        :placeholder="maskOptions.mask"
+                        :placeholder="maskOptions"
                     />
                     <BlockInput
                         v-else
@@ -62,11 +62,24 @@
                 {{ $t("decipher") }}
             </button>
         </form>
-        <div v-if="result" class="mt-6 p-4 rounded-xl flex items-center justify-between" :class="resultClass">
-            <p class="font-medium text-center flex-grow">{{ result }}</p>
-            <button v-if="fullDocumentNumber" @click="copyToClipboard" class="ml-4 p-2 rounded-full hover:bg-on-surface/10">
-                <span class="material-symbols-outlined">{{ copied ? 'check' : 'content_copy' }}</span>
-            </button>
+        <div v-if="result" class="mt-6 p-4 rounded-xl" :class="resultClass">
+            <div v-if="isResultArray && result.length > 0">
+                <h3 class="font-bold text-center mb-2">{{ t('foundSolutions', { count: result.length }) }}</h3>
+                <ul class="max-h-48 overflow-y-auto space-y-2">
+                    <li v-for="solution in result" :key="solution" class="p-2 bg-surface rounded-md flex justify-between items-center">
+                        <span>{{ solution }}</span>
+                        <button @click="copyToClipboard(solution)" class="ml-4 p-2 rounded-full hover:bg-on-surface/10">
+                            <span class="material-symbols-outlined text-sm">{{ copied ? 'check' : 'content_copy' }}</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div v-else class="flex items-center justify-between">
+                <p class="font-medium text-center grow">{{ result }}</p>
+                <button v-if="fullDocumentNumber" @click="copyToClipboard()" class="ml-4 p-2 rounded-full hover:bg-on-surface/10">
+                    <span class="material-symbols-outlined">{{ copied ? 'check' : 'content_copy' }}</span>
+                </button>
+            </div>
         </div>
     </div>
 </template>
@@ -81,10 +94,10 @@ const props = defineProps({
     title: String,
     label: String,
     docType: String,
-    maskOptions: Object,
+    maskOptions: String,
     validateFn: Function,
     calculateFn: Function,
-    findSingleMissingDigitFn: Function,
+    findMissingBaseDigitsFn: Function,
     fullLength: Number,
     baseLength: Number,
 });
@@ -92,11 +105,20 @@ const props = defineProps({
 const { t } = useI18n();
 const document = ref("");
 const unmaskedDocument = ref("");
-const result = ref("");
+const result = ref(null);
 const resultClass = ref("");
 const isBlockMode = ref(false);
 const fullDocumentNumber = ref("");
 const copied = ref(false);
+
+const applyedMaskOptions = {
+  mask: props.maskOptions.replaceAll('#', '?'),
+  tokens: {
+          "?": { pattern: /[0-9 ]/ },
+      },
+};
+
+const isResultArray = computed(() => Array.isArray(result.value));
 
 const inputMode = computed({
   get: () => isBlockMode.value ? 'blocks' : 'mask',
@@ -130,53 +152,75 @@ watch(isBlockMode, (newValue) => {
 });
 
 watch(document, () => {
-    result.value = "";
+    result.value = null;
     fullDocumentNumber.value = "";
     copied.value = false;
 });
 
 const decipher = () => {
-    const digits = unmaskedDocument.value.replace(/\D/g, "");
-    fullDocumentNumber.value = "";
+    const rawValue = document.value;
+    // Treat space as a placeholder, remove all other non-digit characters except space
+    const significantChars = rawValue.replace(/[^0-9 ]/g, "");
 
-    if (digits.length === props.fullLength) {
-        if (props.validateFn(digits)) {
-            fullDocumentNumber.value = digits;
-            result.value = t(`${props.docType}AlreadyValid`);
+    const baseChars = significantChars.slice(0, props.baseLength);
+    const checkChars = significantChars.slice(props.baseLength);
+
+    const basePlaceholders = (baseChars.match(/ /g) || []).length;
+    const checkPlaceholders = (checkChars.match(/ /g) || []).length;
+    const cleanDigits = significantChars.replace(/ /g, "");
+
+    fullDocumentNumber.value = "";
+    result.value = null;
+
+    // Mode 1: Find Missing Base Digits
+    if (basePlaceholders > 0 && basePlaceholders <= 3 && checkPlaceholders === 0) {
+        const solutions = props.findMissingBaseDigitsFn(significantChars);
+        if (solutions && solutions.length > 0) {
+            result.value = solutions;
             resultClass.value = "bg-primary-container text-on-primary-container";
         } else {
-            result.value = t(`invalid${props.docType.charAt(0).toUpperCase() + props.docType.slice(1)}`);
+            result.value = t('noSolutionsFound');
             resultClass.value = "bg-error-container text-on-error-container";
         }
-    } else if (digits.length === props.baseLength) {
-        const missingDigits = props.calculateFn(digits);
+    // Mode 2: Find Missing Check Digits
+    } else if (basePlaceholders === 0 && checkPlaceholders > 0) {
+        const base = cleanDigits.slice(0, props.baseLength);
+        const missingDigits = props.calculateFn(base);
         if (missingDigits) {
-            fullDocumentNumber.value = digits + missingDigits;
+            fullDocumentNumber.value = base + missingDigits;
             result.value = t("missingDigitsAre", { missingDigits });
             resultClass.value = "bg-primary-container text-on-primary-container";
         } else {
             result.value = t(`couldNotDetermineMissingDigit${props.docType.charAt(0).toUpperCase() + props.docType.slice(1)}`);
             resultClass.value = "bg-error-container text-on-error-container";
         }
-    } else if (digits.length === props.fullLength - 1) {
-        const missingDigit = props.findSingleMissingDigitFn(digits);
-        if (missingDigit) {
-            fullDocumentNumber.value = ""; // Cannot reliably reconstruct full number
-            result.value = t("missingDigitIs", { missingDigit });
+    // Mode 3: Validate Full Document
+    } else if (basePlaceholders === 0 && checkPlaceholders === 0 && cleanDigits.length === props.fullLength) {
+        if (props.validateFn(cleanDigits)) {
+            fullDocumentNumber.value = cleanDigits;
+            result.value = t(`${props.docType}AlreadyValid`);
             resultClass.value = "bg-primary-container text-on-primary-container";
         } else {
-            result.value = t(`couldNotDetermineMissingDigit${props.docType.charAt(0).toUpperCase() + props.docType.slice(1)}`);
+            result.value = t(`invalid${props.docType.charAt(0).toUpperCase() + props.docType.slice(1)}`);
             resultClass.value = "bg-error-container text-on-error-container";
         }
+    // Error Cases
     } else {
-        result.value = t(`invalid${props.docType.charAt(0).toUpperCase() + props.docType.slice(1)}Length`);
+        if (basePlaceholders > 0 && checkPlaceholders > 0) {
+            result.value = t('errorMixedPlaceholders');
+        } else if (basePlaceholders > 3) {
+            result.value = t('errorTooManyPlaceholders');
+        } else {
+            result.value = t(`invalid${props.docType.charAt(0).toUpperCase() + props.docType.slice(1)}Length`);
+        }
         resultClass.value = "bg-error-container text-on-error-container";
     }
 };
 
-const copyToClipboard = () => {
-    if (fullDocumentNumber.value) {
-        navigator.clipboard.writeText(fullDocumentNumber.value.replace(/\D/g, "")).then(() => {
+const copyToClipboard = (textToCopy) => {
+    const text = textToCopy || fullDocumentNumber.value;
+    if (text) {
+        navigator.clipboard.writeText(text.replace(/\D/g, "")).then(() => {
             copied.value = true;
             setTimeout(() => {
                 copied.value = false;

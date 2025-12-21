@@ -39,22 +39,50 @@ export function useCnpj() {
         return `${firstDigit}${secondDigit}`;
     }
 
-    const findSingleMissingDigit = (partialCnpj) => {
-        if (partialCnpj.length !== 13) {
-            return null;
+    const findMissingBaseDigits = (documentWithPlaceholders) => {
+        const cleanDoc = documentWithPlaceholders.replace(/[^0-9_ ]/g, "");
+        const baseWithPlaceholders = cleanDoc.substring(0, 12);
+        const givenCheckDigits = cleanDoc.substring(12);
+
+        if (givenCheckDigits.length !== 2 || /\D/.test(givenCheckDigits)) {
+            return [];
         }
 
-        for (let i = 0; i <= 13; i++) {
-            for (let j = 0; j <= 9; j++) {
-                const candidate = partialCnpj.slice(0, i) + j + partialCnpj.slice(i);
-                if (validateCnpj(candidate)) {
-                    return j.toString();
-                }
+        const placeholderIndices = [];
+        for (let i = 0; i < baseWithPlaceholders.length; i++) {
+            if (/[_ ]/.test(baseWithPlaceholders[i])) {
+                placeholderIndices.push(i);
             }
         }
 
-        return null;
-    }
+        if (placeholderIndices.length === 0 || placeholderIndices.length > 3) {
+            return [];
+        }
 
-    return { validateCnpj, calculateCnpjVerifyingDigits, findSingleMissingDigit };
+        const validBases = [];
+        const baseArray = baseWithPlaceholders.split('');
+
+        function findCombinations(index) {
+            if (index === placeholderIndices.length) {
+                const currentBase = baseArray.join('').replace(/[ _]/g, '');
+                if (currentBase.length !== 12) return;
+                const calculatedCheckDigits = calculateCnpjVerifyingDigits(currentBase);
+                if (calculatedCheckDigits === givenCheckDigits) {
+                    validBases.push(currentBase + givenCheckDigits);
+                }
+                return;
+            }
+
+            const placeholderIndex = placeholderIndices[index];
+            for (let i = 0; i <= 9; i++) {
+                baseArray[placeholderIndex] = i.toString();
+                findCombinations(index + 1);
+            }
+        }
+
+        findCombinations(0);
+        return validBases;
+    };
+
+    return { validateCnpj, calculateCnpjVerifyingDigits, findMissingBaseDigits };
 }
