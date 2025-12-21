@@ -1,5 +1,5 @@
 <template>
-    <div class="p-6 bg-surface-container-low rounded-2xl border border-outline">
+    <div class="p-6 bg-surface-container-low rounded-2xl border border-outline m-2">
         <div class="flex justify-between items-center mb-6">
             <h2 class="text-2xl font-bold text-primary">
                 {{ title }}
@@ -62,7 +62,9 @@
                 {{ $t("decipher") }}
             </button>
         </form>
-        <div v-if="result" class="mt-6 p-4 rounded-xl" :class="resultClass">
+    </div>
+    <div v-if="result" class="p-6 bg-surface-container-low rounded-2xl border border-outline m-2">
+        <div class="mt-6 p-4 rounded-xl" :class="resultClass">
             <div v-if="isResultArray && result.length > 0">
                 <h3 class="font-bold text-center mb-2">{{ t('foundSolutions', { count: result.length }) }}</h3>
                 <ul class="max-h-48 overflow-y-auto space-y-2">
@@ -94,6 +96,7 @@ const props = defineProps({
     title: String,
     label: String,
     docType: String,
+    initialValue: String,
     maskOptions: String,
     validateFn: Function,
     calculateFn: Function,

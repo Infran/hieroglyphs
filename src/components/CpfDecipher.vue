@@ -3,6 +3,7 @@
         :title="$t('cpfDecipher')"
         :label="$t('cpfLabel')"
         docType="cpf"
+        :initialValue="cpfInitialValue"
         :maskOptions="cpfMaskOptions"
         :validateFn="validateCpf"
         :calculateFn="calculateCpfVerifyingDigits"
@@ -18,5 +19,6 @@ import { useCpf } from '../composables/useCpf';
 
 const { validateCpf, calculateCpfVerifyingDigits, findMissingBaseDigits } = useCpf();
 
+const cpfInitialValue = "           ";
 const cpfMaskOptions = "###.###.###-##";
 </script>

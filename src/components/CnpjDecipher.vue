@@ -3,6 +3,7 @@
         :title="$t('cnpjDecipher')"
         :label="$t('cnpjLabel')"
         docType="cnpj"
+        :initialValue="cnpjInitialValue"
         :maskOptions="cnpjMaskOptions"
         :validateFn="validateCnpj"
         :calculateFn="calculateCnpjVerifyingDigits"
@@ -18,5 +19,6 @@ import { useCnpj } from '../composables/useCnpj';
 
 const { validateCnpj, calculateCnpjVerifyingDigits, findMissingBaseDigits } = useCnpj();
 
+const cnpjInitialValue = "              ";
 const cnpjMaskOptions = "##.###.###/####-##";
 </script>
