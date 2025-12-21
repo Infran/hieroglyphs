@@ -84,7 +84,7 @@ const props = defineProps({
     maskOptions: Object,
     validateFn: Function,
     calculateFn: Function,
-    findMissingDigitFn: Function,
+    findSingleMissingDigitFn: Function,
     fullLength: Number,
     baseLength: Number,
 });
@@ -129,13 +129,10 @@ watch(isBlockMode, (newValue) => {
     }
 });
 
-watch(result, () => {
-    copied.value = false;
-});
-
 watch(document, () => {
     result.value = "";
     fullDocumentNumber.value = "";
+    copied.value = false;
 });
 
 const decipher = () => {
@@ -162,10 +159,9 @@ const decipher = () => {
             resultClass.value = "bg-error-container text-on-error-container";
         }
     } else if (digits.length === props.fullLength - 1) {
-        const missingDigit = props.findMissingDigitFn(digits);
+        const missingDigit = props.findSingleMissingDigitFn(digits);
         if (missingDigit) {
-            // Can't reconstruct the full number easily, so just show the missing digit.
-            fullDocumentNumber.value = ""; 
+            fullDocumentNumber.value = ""; // Cannot reliably reconstruct full number
             result.value = t("missingDigitIs", { missingDigit });
             resultClass.value = "bg-primary-container text-on-primary-container";
         } else {

@@ -39,7 +39,7 @@ export function useCpf() {
         return `${firstDigit}${secondDigit}`;
     }
 
-    const findMissingDigit = (partialCpf) => {
+    const findSingleMissingDigit = (partialCpf) => {
         if (partialCpf.length !== 10) {
             return null;
         }
@@ -56,5 +56,5 @@ export function useCpf() {
         return null;
     }
 
-    return { validateCpf, calculateCpfVerifyingDigits, findMissingDigit };
+    return { validateCpf, calculateCpfVerifyingDigits, findSingleMissingDigit };
 }

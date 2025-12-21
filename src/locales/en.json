@@ -36,5 +36,9 @@
   "multiplePossibleCnpjs": "Multiple possible CNPJs found ({count}). Please provide more digits or refine your input.",
   "copied": "Copied!",
   "on": "On",
-  "off": "Off"
+  "off": "Off",
+  "foundSolutions": "Found {count} possible solutions:",
+  "noSolutionsFound": "No valid solutions found for the given input.",
+  "errorMixedPlaceholders": "Invalid input: cannot have missing digits in both the base number and the check digits.",
+  "errorTooManyPlaceholders": "Please provide more digits. A maximum of 3 missing digits is allowed."
 }

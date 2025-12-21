@@ -39,7 +39,7 @@ export function useCnpj() {
         return `${firstDigit}${secondDigit}`;
     }
 
-    const findMissingDigit = (partialCnpj) => {
+    const findSingleMissingDigit = (partialCnpj) => {
         if (partialCnpj.length !== 13) {
             return null;
         }
@@ -56,5 +56,5 @@ export function useCnpj() {
         return null;
     }
 
-    return { validateCnpj, calculateCnpjVerifyingDigits, findMissingDigit };
+    return { validateCnpj, calculateCnpjVerifyingDigits, findSingleMissingDigit };
 }

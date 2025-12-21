@@ -6,7 +6,7 @@
         :maskOptions="cpfMaskOptions"
         :validateFn="validateCpf"
         :calculateFn="calculateCpfVerifyingDigits"
-        :findMissingDigitFn="findMissingDigit"
+        :findSingleMissingDigitFn="findSingleMissingDigit"
         :fullLength="11"
         :baseLength="9"
     />
@@ -16,7 +16,7 @@
 import Decipher from './Decipher.vue';
 import { useCpf } from '../composables/useCpf';
 
-const { validateCpf, calculateCpfVerifyingDigits, findMissingDigit } = useCpf();
+const { validateCpf, calculateCpfVerifyingDigits, findSingleMissingDigit } = useCpf();
 
 const cpfMaskOptions = {
     mask: "###.###.###-##",

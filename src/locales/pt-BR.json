@@ -36,5 +36,9 @@
   "multiplePossibleCnpjs": "Múltiplos CNPJs possíveis encontrados ({count}). Forneça mais dígitos ou refine sua entrada.",
   "copied": "Copiado!",
   "on": "Ligado",
-  "off": "Desligado"
+  "off": "Desligado",
+  "foundSolutions": "Encontradas {count} soluções possíveis:",
+  "noSolutionsFound": "Nenhuma solução válida encontrada para a entrada fornecida.",
+  "errorMixedPlaceholders": "Entrada inválida: não pode ter dígitos faltando tanto na base quanto nos dígitos verificadores.",
+  "errorTooManyPlaceholders": "Forneça mais dígitos. É permitido no máximo 3 dígitos faltando."
 }
