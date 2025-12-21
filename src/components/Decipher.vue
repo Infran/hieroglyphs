@@ -27,41 +27,54 @@
                 </label>
             </div>
         </div>
-        <form @submit.prevent="decipher" class="space-y-6">
-            <div>
-                <label
-                    :for="docType"
-                    class="block text-sm font-medium text-on-surface-variant mb-2"
-                    >{{ label }}</label
-                >
-                <div class="mt-1">
-                    <input
-                        v-if="!isBlockMode"
-                        type="text"
-                        :id="docType"
-                        v-model="document"
-                        v-maska="applyedMaskOptions"
-                        @maska="onMaska"
-                        class="w-full h-11 px-4 bg-surface-container border-b border-outline rounded-t-md focus:outline-none focus:border-primary transition-colors"
-                        :placeholder="maskOptions"
-                    />
-                    <BlockInput
-                        v-else
-                        :numBlocks="fullLength"
-                        :docType="docType"
-                        v-model="unmaskedDocument"
-                        @update:modelValue="onBlockUpdate"
-                    />
+        <div class="max-w-md mx-auto">
+            <form @submit.prevent="decipher" class="space-y-6">
+                <div>
+                    <label
+                        :for="docType"
+                        class="block text-sm font-medium text-on-surface-variant mb-2"
+                        >{{ label }}</label
+                    >
+                    <div class="mt-1">
+                        <input
+                            v-if="!isBlockMode"
+                            type="text"
+                            :id="docType"
+                            v-model="document"
+                            v-maska="applyedMaskOptions"
+                            @maska="onMaska"
+                            class="w-full h-11 px-4 bg-surface-container border-b border-outline rounded-t-md focus:outline-none focus:border-primary transition-colors font-mono"
+                            :placeholder="maskOptions"
+                        />
+                        <BlockInput
+                            v-else
+                            :numBlocks="fullLength"
+                            :docType="docType"
+                            v-model="unmaskedDocument"
+                            @update:modelValue="onBlockUpdate"
+                            class="w-full"
+                        />
+                    </div>
                 </div>
+            <div class="flex space-x-4">
+                <button
+                    type="submit"
+                    class="w-full flex justify-center items-center py-3 px-6 border border-transparent rounded-full shadow-sm text-sm font-medium text-on-primary bg-primary hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
+                >
+                    <span class="material-symbols-outlined mr-2">key</span>
+                    {{ $t("decipher") }}
+                </button>
+                <button
+                    type="button"
+                    @click="clear"
+                    class="w-full flex justify-center items-center py-3 px-6 border border-outline rounded-full shadow-sm text-sm font-medium text-on-surface-variant bg-surface-container hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
+                >
+                    <span class="material-symbols-outlined mr-2">clear</span>
+                    {{ $t("clear") }}
+                </button>
             </div>
-            <button
-                type="submit"
-                class="w-full flex justify-center items-center py-3 px-6 border border-transparent rounded-full shadow-sm text-sm font-medium text-on-primary bg-primary hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
-            >
-                <span class="material-symbols-outlined mr-2">key</span>
-                {{ $t("decipher") }}
-            </button>
         </form>
+        </div>
     </div>
     <div v-if="result" class="p-6 bg-surface-container-low rounded-2xl border border-outline m-2">
         <div class="mt-6 p-4 rounded-xl" :class="resultClass">
@@ -89,8 +102,11 @@
 <script setup>
 import { ref, onMounted, watch, computed } from "vue";
 import { vMaska } from "maska/vue";
+import { useInputMode } from "../composables/useInputMode";
 import { useI18n } from "vue-i18n";
 import BlockInput from "./BlockInput.vue";
+
+const { isBlockMode, updateValue } = useInputMode();
 
 const props = defineProps({
     title: String,
@@ -106,11 +122,10 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
-const document = ref("");
-const unmaskedDocument = ref("");
+const document = ref(props.initialValue);
+const unmaskedDocument = ref(props.initialValue);
 const result = ref(null);
 const resultClass = ref("");
-const isBlockMode = ref(false);
 const fullDocumentNumber = ref("");
 const copied = ref(false);
 
@@ -126,7 +141,7 @@ const isResultArray = computed(() => Array.isArray(result.value));
 const inputMode = computed({
   get: () => isBlockMode.value ? 'blocks' : 'mask',
   set: (val) => {
-    isBlockMode.value = val === 'blocks';
+    updateValue(val === 'blocks');
   }
 });
 
@@ -139,18 +154,10 @@ const onBlockUpdate = (value) => {
     document.value = value;
 }
 
-onMounted(() => {
-    if (typeof localStorage !== 'undefined') {
-        const savedMode = localStorage.getItem('isBlockMode');
-        if (savedMode) {
-            isBlockMode.value = JSON.parse(savedMode);
-        }
-    }
-});
-
-watch(isBlockMode, (newValue) => {
-    if (typeof localStorage !== 'undefined') {
-        localStorage.setItem('isBlockMode', JSON.stringify(newValue));
+watch(unmaskedDocument, (newValue) => {
+    if (!newValue) {
+        document.value = props.initialValue;
+        unmaskedDocument.value = props.initialValue;
     }
 });
 
@@ -218,6 +225,14 @@ const decipher = () => {
         }
         resultClass.value = "bg-error-container text-on-error-container";
     }
+};
+
+const clear = () => {
+    document.value = props.initialValue;
+    unmaskedDocument.value = props.initialValue;
+    result.value = null;
+    fullDocumentNumber.value = "";
+    copied.value = false;
 };
 
 const copyToClipboard = (textToCopy) => {

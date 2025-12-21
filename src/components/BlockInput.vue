@@ -6,7 +6,7 @@
                     :ref="el => { if (el) inputs[index] = el }"
                     type="text"
                     maxlength="1"
-                    class="w-10 h-11 text-center text-lg bg-surface-container border-b border-outline rounded-t-md focus:outline-none focus:border-primary transition-colors"
+                    class="w-10 h-11 text-center text-lg bg-surface-container border-b border-outline rounded-t-md focus:outline-none focus:border-primary transition-colors font-mono"
                     @input="handleInput($event, index)"
                     @keydown.backspace="handleBackspace($event, index)"
                     @paste="handlePaste($event, index)"
@@ -46,7 +46,7 @@ onMounted(() => {
     if (props.modelValue && props.modelValue.length === props.numBlocks) {
         values.value = props.modelValue.split('');
     } else {
-        values.value = Array(props.numBlocks).fill('');
+        values.value = Array(props.numBlocks).fill(' ');
     }
 });
 
@@ -55,13 +55,13 @@ watch(() => props.modelValue, (newVal) => {
     if (newVal && newVal.length === props.numBlocks) {
         values.value = newVal.split('');
     } else if (!newVal) {
-        values.value = Array(props.numBlocks).fill('');
+        values.value = Array(props.numBlocks).fill(' ');
     }
 });
 
 const handleInput = (event, index) => {
     let { value } = event.target;
-    value = value.replace(/\D/g, ''); // Ensure only digits
+    value = value.replace(/[^0-9 ]/g, ''); // Ensure only digits and spaces
 
     if (value.length > 1) {
         value = value.charAt(0); // Take only the first character if more than one is pasted/typed
@@ -69,30 +69,32 @@ const handleInput = (event, index) => {
 
     values.value[index] = value;
 
-    if (value && index < props.numBlocks - 1) {
+    if (value && value !== ' ' && index < props.numBlocks - 1) {
         inputs.value[index + 1].focus();
     }
     emit('update:modelValue', values.value.join(''));
 };
 
 const handleBackspace = (event, index) => {
-    if (values.value[index] === '' && index > 0) {
+    event.preventDefault();
+    if (values.value[index] !== ' ') {
+        values.value[index] = ' ';
+    } else if (index > 0) {
         inputs.value[index - 1].focus();
     }
-    // Update modelValue after potential change
     emit('update:modelValue', values.value.join(''));
 };
 
 const handlePaste = (event) => {
     event.preventDefault();
-    const pasteData = event.clipboardData.getData('text').replace(/\D/g, '');
+    const pasteData = event.clipboardData.getData('text').replace(/[^0-9 ]/g, '');
     let currentPos = 0;
     for (let i = 0; i < props.numBlocks; i++) {
         if (currentPos < pasteData.length) {
             values.value[i] = pasteData.charAt(currentPos);
             currentPos++;
         } else {
-            values.value[i] = ''; // Clear remaining blocks if paste data is shorter
+            values.value[i] = ' '; // Clear remaining blocks if paste data is shorter
         }
     }
     emit('update:modelValue', values.value.join(''));
