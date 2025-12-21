@@ -19,6 +19,6 @@ import { useCnpj } from '../composables/useCnpj';
 
 const { validateCnpj, calculateCnpjVerifyingDigits, findMissingBaseDigits } = useCnpj();
 
-const cnpjInitialValue = "              ";
+const cnpjInitialValue = "______________";
 const cnpjMaskOptions = "##.###.###/####-##";
 </script>

@@ -41,10 +41,8 @@
                             type="text"
                             :id="docType"
                             v-model="document"
-                            v-maska="applyedMaskOptions"
-                            @maska="onMaska"
-                            class="w-full h-11 px-4 bg-surface-container border-b border-outline rounded-t-md focus:outline-none focus:border-primary transition-colors font-mono"
-                            :placeholder="maskOptions"
+                            v-maskito="maskitoOptions"
+                            class="w-full h-11 px-4 bg-surface-container border-b-4 border-outline rounded-t-md focus:outline-none focus:border-primary transition-colors font-mono"
                         />
                         <BlockInput
                             v-else
@@ -100,11 +98,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, computed } from "vue";
-import { vMaska } from "maska/vue";
+import { ref, watch, computed } from "vue";
 import { useInputMode } from "../composables/useInputMode";
 import { useI18n } from "vue-i18n";
 import BlockInput from "./BlockInput.vue";
+import { maskitoWithPlaceholder } from "@maskito/kit";
 
 const { isBlockMode, updateValue } = useInputMode();
 
@@ -129,12 +127,42 @@ const resultClass = ref("");
 const fullDocumentNumber = ref("");
 const copied = ref(false);
 
-const applyedMaskOptions = {
-  mask: props.maskOptions.replaceAll('#', '?'),
-  tokens: {
-          "?": { pattern: /[0-9 ]/ },
-      },
-};
+const maskitoOptions = computed(() => {
+    const mask = props.maskOptions.split('').map(char => {
+        if (char === '#') {
+            return /\d|\s|_/;
+        }
+        return char;
+    });
+
+    const placeholder = props.maskOptions.replace(/#/g, '_');
+    const placeholderOptions = maskitoWithPlaceholder({ placeholder });
+
+    return {
+        mask: mask,
+        overwriteMode: 'replace',
+        preprocessors: [
+            ...placeholderOptions.preprocessors,
+            ({ elementState, data }, actionType) => {
+                if (actionType === 'insert' && data.length === 1 && /\d/.test(data)) {
+                    const { value, selection } = elementState;
+                    const [from, to] = selection;
+                    if (from === to && (value[from] === ' ' || value[from] === '_')) {
+                        return {
+                            data,
+                            elementState: {
+                                selection: [from, from + 1],
+                                value,
+                            },
+                        };
+                    }
+                }
+                return { elementState, data };
+            },
+        ],
+        plugins: placeholderOptions.plugins,
+    };
+});
 
 const isResultArray = computed(() => Array.isArray(result.value));
 
@@ -145,23 +173,13 @@ const inputMode = computed({
   }
 });
 
-const onMaska = (event) => {
-    unmaskedDocument.value = event.detail.unmasked;
-};
-
 const onBlockUpdate = (value) => {
     unmaskedDocument.value = value;
     document.value = value;
 }
 
-watch(unmaskedDocument, (newValue) => {
-    if (!newValue) {
-        document.value = props.initialValue;
-        unmaskedDocument.value = props.initialValue;
-    }
-});
-
-watch(document, () => {
+watch(document, (newValue) => {
+    unmaskedDocument.value = newValue.replace(/[^0-9 _]/g, "");
     result.value = null;
     fullDocumentNumber.value = "";
     copied.value = false;
@@ -170,14 +188,14 @@ watch(document, () => {
 const decipher = () => {
     const rawValue = document.value;
     // Treat space as a placeholder, remove all other non-digit characters except space
-    const significantChars = rawValue.replace(/[^0-9 ]/g, "");
+    const significantChars = rawValue.replace(/[^0-9 _]/g, "");
 
     const baseChars = significantChars.slice(0, props.baseLength);
     const checkChars = significantChars.slice(props.baseLength);
 
-    const basePlaceholders = (baseChars.match(/ /g) || []).length;
-    const checkPlaceholders = (checkChars.match(/ /g) || []).length;
-    const cleanDigits = significantChars.replace(/ /g, "");
+    const basePlaceholders = (baseChars.match(/[ _]/g) || []).length;
+    const checkPlaceholders = (checkChars.match(/[ _]/g) || []).length;
+    const cleanDigits = significantChars.replace(/[ _]/g, "");
 
     fullDocumentNumber.value = "";
     result.value = null;
