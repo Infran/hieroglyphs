@@ -109,3 +109,4 @@ const handlePaste = (event) => {
         inputs.value[props.numBlocks - 1].focus();
     }
 };
+</script>
