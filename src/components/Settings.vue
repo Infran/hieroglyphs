@@ -58,13 +58,56 @@
                     <span class="material-symbols-outlined mr-2">invert_colors</span>
                     {{ t('highContrast') }}
                 </label>
-                <div class="flex items-center justify-between">
-                    <span class="text-on-surface-variant">{{ t('enableHighContrast') }}</span>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" v-model="highContrast" class="sr-only peer">
-                        <div
-                            class="w-11 h-6 bg-surface rounded-full peer peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-focus dark:peer-focus:ring-primary-dark-focus peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-surface-container-low  after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary"
-                        ></div>
+                <div class="flex items-center border border-outline rounded-full p-1">
+                    <label class="relative flex-1 text-center cursor-pointer">
+                        <input type="radio" v-model="highContrastMode" value="off" class="sr-only" />
+                        <span
+                            class="flex justify-center items-center px-4 py-1 rounded-full transition text-sm"
+                            :class="{ 'bg-secondary-container text-on-secondary-container': highContrastMode === 'off' }"
+                        >
+                            <span class="material-symbols-outlined mr-2">tonality</span>
+                            {{ $t('off') }}
+                        </span>
+                    </label>
+                    <label class="relative flex-1 text-center cursor-pointer">
+                        <input type="radio" v-model="highContrastMode" value="on" class="sr-only" />
+                        <span
+                            class="flex justify-center items-center px-4 py-1 rounded-full transition text-sm"
+                            :class="{ 'bg-secondary-container text-on-secondary-container': highContrastMode === 'on' }"
+                        >
+                            <span class="material-symbols-outlined mr-2">contrast</span>
+                            {{ $t('on') }}
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Input Mode Setting -->
+            <div class="p-4 bg-surface-container-low rounded-2xl">
+                <label class="flex items-center text-lg font-medium text-on-surface-variant mb-4">
+                    <span class="material-symbols-outlined mr-2">tune</span>
+                    {{ t('inputMode') }}
+                </label>
+                <div class="flex items-center border border-outline rounded-full p-1">
+                    <label class="relative flex-1 text-center cursor-pointer">
+                        <input type="radio" v-model="inputMode" value="mask" class="sr-only" />
+                        <span
+                            class="flex justify-center items-center px-4 py-1 rounded-full transition text-sm"
+                            :class="{ 'bg-secondary-container text-on-secondary-container': inputMode === 'mask' }"
+                        >
+                            <span class="material-symbols-outlined mr-2">edit_note</span>
+                            {{ $t('mask') }}
+                        </span>
+                    </label>
+                    <label class="relative flex-1 text-center cursor-pointer">
+                        <input type="radio" v-model="inputMode" value="blocks" class="sr-only" />
+                        <span
+                            class="flex justify-center items-center px-4 py-1 rounded-full transition text-sm"
+                            :class="{ 'bg-secondary-container text-on-secondary-container': inputMode === 'blocks' }"
+                        >
+                            <span class="material-symbols-outlined mr-2">grid_view</span>
+                            {{ $t('blocks') }}
+                        </span>
                     </label>
                 </div>
             </div>
@@ -82,12 +125,28 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useTheme } from '../composables/useTheme';
+import { useInputMode } from '../composables/useInputMode';
 import LanguageSwitcher from './LanguageSwitcher.vue';
 
 const { t } = useI18n();
 const { theme, highContrast } = useTheme();
+const { isBlockMode, updateValue } = useInputMode();
 const isLocalhost = computed(() => window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+const highContrastMode = computed({
+  get: () => highContrast.value ? 'on' : 'off',
+  set: (val) => {
+    highContrast.value = val === 'on';
+  }
+});
+
+const inputMode = computed({
+  get: () => isBlockMode.value ? 'blocks' : 'mask',
+  set: (val) => {
+    updateValue(val === 'blocks');
+  }
+});
 </script>

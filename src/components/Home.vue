@@ -14,7 +14,7 @@ const { t } = useI18n();
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <router-link
                 to="/cpf"
-                class="flex items-center p-6 bg-surface-container-low rounded-2xl hover:shadow-lg transition-shadow"
+                class="flex items-center p-6 bg-surface-container-low rounded-2xl hover:bg-surface-container transition-colors"
             >
                 <span class="material-symbols-outlined text-4xl text-primary mr-4">person</span>
                 <div>
@@ -25,7 +25,7 @@ const { t } = useI18n();
 
             <router-link
                 to="/cnpj"
-                class="flex items-center p-6 bg-surface-container-low rounded-2xl hover:shadow-lg transition-shadow"
+                class="flex items-center p-6 bg-surface-container-low rounded-2xl hover:bg-surface-container transition-colors"
             >
                 <span class="material-symbols-outlined text-4xl text-primary mr-4">business</span>
                 <div>

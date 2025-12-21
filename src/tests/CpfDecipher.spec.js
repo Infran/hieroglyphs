@@ -31,50 +31,47 @@ describe('CpfDecipher', () => {
     expect(wrapper.find('h2').text()).toBe(i18n.global.t('cpfDecipher'));
   });
 
-  it('deciphers a valid CPF with a missing digit', async () => {
+  it('deciphers a valid CPF with one missing confirmation digit', async () => {
     const wrapper = mountComponent();
-    
-    // Mock the validation method to return true only for the expected correct CPF
-    wrapper.vm.validateCpf = vi.fn((cpf) => cpf === '12345678909');
-
     const input = wrapper.find('input[type="text"]');
-    await input.setValue('123456789 9');
+    // A CPF with the last confirmation digit missing (10 digits input)
+    await input.setValue('111444777-3');
     await input.trigger('change');
     await wrapper.find('form').trigger('submit');
-    
-    expect(wrapper.find('.result p').text()).toBe(i18n.global.t('missingDigitIs', { missingDigit: 0 }));
+    expect(wrapper.find('.mt-6 p').text()).toBe(i18n.global.t('missingDigitIs', { missingDigit: '5' }));
+    expect(wrapper.find('.mt-6').classes()).toContain('bg-primary-container');
   });
 
-  it('shows an error for invalid CPF length', async () => {
+  it('deciphers a valid CPF with two missing confirmation digits', async () => {
     const wrapper = mountComponent();
     const input = wrapper.find('input[type="text"]');
-    
-    await input.setValue('123.456.78-90'); // No space
+    // A CPF with the last two confirmation digits missing (9 digits input)
+    await input.setValue('111444777');
     await input.trigger('change');
     await wrapper.find('form').trigger('submit');
-    expect(wrapper.find('.result p').text()).toBe(i18n.global.t('provideOneBlankSpace'));
-
-    await input.setValue('123 45 7890'); // two spaces
-    await input.trigger('change');
-    await wrapper.find('form').trigger('submit');
-    expect(wrapper.find('.result p').text()).toBe(i18n.global.t('provideOneBlankSpace'));
-    
-    await input.setValue('123.456.78-9 '); // not enough digits
-    await input.trigger('change');
-    await wrapper.find('form').trigger('submit');
-    expect(wrapper.find('.result p').text()).toBe(i18n.global.t('invalidCpfLength'));
+    expect(wrapper.find('.mt-6 p').text()).toBe(i18n.global.t('missingDigitsAre', { missingDigits: '35' }));
+    expect(wrapper.find('.mt-6').classes()).toContain('bg-primary-container');
   });
-  
-  it('shows an error when the missing digit cannot be determined', async () => {
-    const wrapper = mountComponent();
-    // Mock validateCpf to always return false
-    wrapper.vm.validateCpf = vi.fn(() => false);
 
+  it('shows that a complete CPF is valid', async () => {
+    const wrapper = mountComponent();
     const input = wrapper.find('input[type="text"]');
-    await input.setValue('111.111.111- 1');
+    // A complete and valid CPF (11 digits input)
+    await input.setValue('111.444.777-35');
     await input.trigger('change');
     await wrapper.find('form').trigger('submit');
+    expect(wrapper.find('.mt-6 p').text()).toBe(i18n.global.t('cpfAlreadyValid'));
+    expect(wrapper.find('.mt-6').classes()).toContain('bg-primary-container');
+  });
 
-    expect(wrapper.find('.result p').text()).toBe(i18n.global.t('couldNotDetermineMissingDigitCpf'));
+  it('shows an error for an invalid complete CPF', async () => {
+    const wrapper = mountComponent();
+    const input = wrapper.find('input[type="text"]');
+    // A complete but invalid CPF (11 digits input)
+    await input.setValue('111.111.111-11'); // Invalid CPF
+    await input.trigger('change');
+    await wrapper.find('form').trigger('submit');
+    expect(wrapper.find('.mt-6 p').text()).toBe(i18n.global.t('invalidCpf'));
+    expect(wrapper.find('.mt-6').classes()).toContain('bg-error-container');
   });
 });
