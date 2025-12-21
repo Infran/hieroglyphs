@@ -74,9 +74,11 @@ export function useCpf() {
             }
 
             const placeholderIndex = placeholderIndices[index];
+            const originalChar = baseArray[placeholderIndex];
             for (let i = 0; i <= 9; i++) {
                 baseArray[placeholderIndex] = i.toString();
                 findCombinations(index + 1);
+                baseArray[placeholderIndex] = originalChar;
             }
         }
 

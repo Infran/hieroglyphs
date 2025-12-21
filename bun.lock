@@ -5,9 +5,10 @@
     "": {
       "name": "hieroglyphs",
       "dependencies": {
+        "@maskito/kit": "^5.0.0",
+        "@maskito/vue": "^5.0.0",
         "@tailwindcss/postcss": "^4.1.18",
         "@tailwindcss/vite": "^4.1.18",
-        "maska": "^3.2.0",
         "tailwindcss": "^4.1.18",
         "vue": "^3.5.25",
         "vue-i18n": "^11.2.2",
@@ -123,6 +124,12 @@
     "@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.5.5", "", {}, "sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og=="],
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
+
+    "@maskito/core": ["@maskito/core@5.0.0", "", {}, "sha512-35TXAOLC89xmGn5TDvQEzpFqy0Y3A94PE7OssfKItNyFiAzu4riwsYhIumEN6e5UJLsxCbAfgZzVGOFdeLWhrA=="],
+
+    "@maskito/kit": ["@maskito/kit@5.0.0", "", { "peerDependencies": { "@maskito/core": "^5.0.0" } }, "sha512-Rv31GW+YOZvRjWJkKIs5tcbrMnxiRJe1bTx3cU1LnRS9XpsxboW43HYTyKq4+ieMkgsrkcw1/6rcflcdT6TEMw=="],
+
+    "@maskito/vue": ["@maskito/vue@5.0.0", "", { "peerDependencies": { "@maskito/core": "^5.0.0", "vue": ">=3.0.0" } }, "sha512-7q8gFXKfmLF5M2038eyHgfaiw3t1ta0CSFaRqjw9pwMgXHONzKfJwqH5xGUs2LgJ3Vhg/ZgIDkr1k/e+vVX6Kg=="],
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.0.0-beta.53", "", {}, "sha512-vENRlFU4YbrwVqNDZ7fLvy+JR1CRkyr01jhSiDpE1u6py3OMzQfztQU2jxykW3ALNxO4kSlqIDeYyD0Y9RcQeQ=="],
 
@@ -367,8 +374,6 @@
     "lru-cache": ["lru-cache@11.2.4", "", {}, "sha512-B5Y16Jr9LB9dHVkh6ZevG+vAbOsNOYCX+sXvFWFu7B3Iz5mijW3zdbMyhsh8ANd2mSWBYdJgnqi+mL7/LrOPYg=="],
 
     "magic-string": ["magic-string@0.30.21", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.5" } }, "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ=="],
-
-    "maska": ["maska@3.2.0", "", {}, "sha512-zSmSgs5/q9vMSmrdZT3rKOv9uLznNWR/niuuAdBZDTvB3SMKOX9vhMtDijFyExz+B4UClu2rvksylUh/ea1bLA=="],
 
     "mdn-data": ["mdn-data@2.12.2", "", {}, "sha512-IEn+pegP1aManZuckezWCO+XZQDplx1366JoVhTpMpBB1sPey/SbveZQUosKiKiGYjg1wH4pMlNgXbCiYgihQA=="],
 

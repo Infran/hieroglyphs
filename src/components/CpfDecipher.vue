@@ -19,6 +19,6 @@ import { useCpf } from '../composables/useCpf';
 
 const { validateCpf, calculateCpfVerifyingDigits, findMissingBaseDigits } = useCpf();
 
-const cpfInitialValue = "           ";
+const cpfInitialValue = "___________";
 const cpfMaskOptions = "###.###.###-##";
 </script>
