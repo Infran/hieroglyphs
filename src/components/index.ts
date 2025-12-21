@@ -1,0 +1,6 @@
+export * from './CnpjDecipher.vue'
+export * from './CpfDecipher.vue'
+export * from './Home.vue'
+export * from './PaletteExamples.vue'
+export * from './Settings.vue'
+export * from './Sidebar.vue'
