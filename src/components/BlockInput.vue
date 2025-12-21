@@ -7,10 +7,10 @@
                     type="text"
                     maxlength="1"
                     class="w-10 h-11 text-center text-lg bg-surface-container border-b border-outline rounded-t-md focus:outline-none focus:border-primary transition-colors font-mono"
+                    :value="values[index]"
                     @input="handleInput($event, index)"
                     @keydown.backspace="handleBackspace($event, index)"
                     @paste="handlePaste($event, index)"
-                    v-model="values[index]"
                 />
                 <span v-if="docType === 'cpf' && (index === 2 || index === 5)" class="text-on-surface-variant text-lg">.</span>
                 <span v-if="docType === 'cpf' && index === 8" class="text-on-surface-variant text-lg">-</span>
@@ -64,10 +64,14 @@ const handleInput = (event, index) => {
     value = value.replace(/[^0-9 ]/g, ''); // Ensure only digits and spaces
 
     if (value.length > 1) {
-        value = value.charAt(0); // Take only the first character if more than one is pasted/typed
+        value = value.charAt(value.length - 1); // Take only the last typed character
     }
 
-    values.value[index] = value;
+    if (value === '') {
+        values.value[index] = ' ';
+    } else {
+        values.value[index] = value;
+    }
 
     if (value && value !== ' ' && index < props.numBlocks - 1) {
         inputs.value[index + 1].focus();
@@ -105,4 +109,3 @@ const handlePaste = (event) => {
         inputs.value[props.numBlocks - 1].focus();
     }
 };
-</script>
